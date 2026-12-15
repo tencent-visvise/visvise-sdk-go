@@ -292,6 +292,7 @@ type GenMidModelOptions struct {
 	ModelSize            *float64          // optional, expected model size in cm (mid model only, default 100.0)
 	Skip360Preprocess    *bool             // optional, skip 360 preprocessing (default false)
 	SkipRemoveBackGround *bool             // optional, skip remove background (default false)
+	ServerType           *int              // optional, server type (default 0)
 }
 
 // NewGenMidModelOptions creates GenMidModelOptions with common defaults
@@ -385,6 +386,12 @@ func (o *GenMidModelOptions) SetSkip360Preprocess(skip bool) *GenMidModelOptions
 // SetSkipRemoveBackGround sets whether to skip remove background
 func (o *GenMidModelOptions) SetSkipRemoveBackGround(skip bool) *GenMidModelOptions {
 	o.SkipRemoveBackGround = &skip
+	return o
+}
+
+// SetServerType sets the target server type
+func (o *GenMidModelOptions) SetServerType(serverType int) *GenMidModelOptions {
+	o.ServerType = &serverType
 	return o
 }
 
@@ -667,9 +674,10 @@ func (o *GenLODOptions) SetEnableQC(enable bool) *GenLODOptions {
 
 // GenUVOptions defines optional parameters for GenUV
 type GenUVOptions struct {
-	Name                string // optional, task name (auto-generated if empty)
-	AlgorithmModel      string // optional, algorithm model name
-	EnableAutoSmoothing *bool  // optional, enable auto-smoothing
+	Name                string            // optional, task name (auto-generated if empty)
+	AlgorithmModel      string            // optional, algorithm model name
+	EnableAutoSmoothing *bool             // optional, enable auto-smoothing
+	OutputModelFormat   OutputModelFormat // optional, output format (default fbx)
 }
 
 // NewGenUVOptions creates GenUVOptions with common defaults
@@ -694,6 +702,12 @@ func (o *GenUVOptions) SetAlgorithmModel(model string) *GenUVOptions {
 // SetEnableAutoSmoothing enables auto-smoothing
 func (o *GenUVOptions) SetEnableAutoSmoothing(enable bool) *GenUVOptions {
 	o.EnableAutoSmoothing = &enable
+	return o
+}
+
+// SetOutputModelFormat sets the output model format
+func (o *GenUVOptions) SetOutputModelFormat(format OutputModelFormat) *GenUVOptions {
+	o.OutputModelFormat = format
 	return o
 }
 

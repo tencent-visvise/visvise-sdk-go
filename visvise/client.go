@@ -1063,6 +1063,9 @@ func (c *Client) GenMidModel(mainView, backView, leftView, rightView FileInput, 
 		}
 		imgParams["label_to_id"] = labelToIDURL
 	}
+	if opts.ServerType != nil {
+		imgParams["server_type"] = *opts.ServerType
+	}
 
 	modelIDs, err := c.api.Gen3DModel(&Gen3DModelRequest{
 		Name:      opts.Name,
@@ -1277,11 +1280,13 @@ func (c *Client) GenRTPConnected(modelPath FileInput, rtx string, opts *GenRTPCo
 	if err != nil {
 		return "", err
 	}
-
+	params := map[string]interface{}{
+		"algorithm_model": resolvedModel,
+	}
 	modelIDs, err := c.api.Gen3DModel(&Gen3DModelRequest{
 		Name:       opts.Name,
 		NodeType:   int(NodeTypeReTopologyConnected),
-		Params:     map[string]interface{}{"algorithm_model": resolvedModel},
+		Params:     map[string]interface{}{"re_topology_params": params},
 		InputModel: cosURL,
 	}, rtx)
 	if err != nil {
@@ -1373,7 +1378,8 @@ func (c *Client) GenUV(modelPath FileInput, rtx string, opts *GenUVOptions) (str
 	}
 
 	uvParams := map[string]interface{}{
-		"algorithm_model": resolvedModel,
+		"algorithm_model":     resolvedModel,
+		"output_model_format": opts.OutputModelFormat,
 	}
 	if opts.EnableAutoSmoothing != nil {
 		uvParams["enable_auto_smoothing"] = *opts.EnableAutoSmoothing
