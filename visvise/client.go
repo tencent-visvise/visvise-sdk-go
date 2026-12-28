@@ -804,6 +804,9 @@ func (c *Client) Gen360(mainView FileInput, rtx string, opts *Gen360Options) (st
 	if opts.Enable15Deg != nil {
 		img360["enable_15deg"] = *opts.Enable15Deg
 	}
+	if opts.EnableBoxGuidedMatte != nil {
+		img360["enable_box_guided_matte"] = *opts.EnableBoxGuidedMatte
+	}
 	if len(opts.ExtraReferences) > 0 {
 		extraRefs, err := c.resolveExtraReferences(opts.ExtraReferences, rtx)
 		if err != nil {
@@ -953,6 +956,30 @@ func (c *Client) GenHighModel(mainView FileInput, rtx string, opts *GenHighModel
 	}
 	if opts.ComponentLabel != nil {
 		imgParams["component_label"] = *opts.ComponentLabel
+	}
+	if opts.InputPkg != nil {
+		imgParams["input_pkg"] = *opts.InputPkg
+	}
+	if opts.Seed != nil {
+		imgParams["seed"] = *opts.Seed
+	}
+	if opts.Verbose != nil {
+		imgParams["verbose"] = *opts.Verbose
+	}
+	if opts.InputModel != nil {
+		imgParams["input_model"] = *opts.InputModel
+	}
+	if opts.Resolution != nil {
+		imgParams["resolution"] = *opts.Resolution
+	}
+	if opts.Preparation != nil {
+		imgParams["preparation"] = *opts.Preparation
+	}
+	if opts.PostprocessMode != nil {
+		imgParams["postprocess_mode"] = *opts.PostprocessMode
+	}
+	if opts.SculptMethod != nil {
+		imgParams["sculpt_method"] = *opts.SculptMethod
 	}
 
 	modelIDs, err := c.api.Gen3DModel(&Gen3DModelRequest{
@@ -1241,6 +1268,9 @@ func (c *Client) GenRetopology(modelPath FileInput, rtx string, opts *GenRetopol
 	if opts.SmoothStrength != nil {
 		params["smooth_strength"] = *opts.SmoothStrength
 	}
+	if opts.DisableNormalization != nil {
+		params["disable_normalization"] = *opts.DisableNormalization
+	}
 
 	modelIDs, err := c.api.Gen3DModel(&Gen3DModelRequest{
 		Name:          opts.Name,
@@ -1383,6 +1413,18 @@ func (c *Client) GenUV(modelPath FileInput, rtx string, opts *GenUVOptions) (str
 	}
 	if opts.EnableAutoSmoothing != nil {
 		uvParams["enable_auto_smoothing"] = *opts.EnableAutoSmoothing
+	}
+	if opts.LightmapResolution != nil {
+		uvParams["lightmap_resolution"] = *opts.LightmapResolution
+	}
+	if opts.UvIslandPadding != nil {
+		uvParams["uv_island_padding"] = *opts.UvIslandPadding
+	}
+	if opts.PackIntoSameUvSpace != nil {
+		uvParams["pack_into_same_uv_space"] = *opts.PackIntoSameUvSpace
+	}
+	if opts.UvOverlap != nil {
+		uvParams["uv_overlap"] = *opts.UvOverlap
 	}
 
 	modelIDs, err := c.api.Gen3DModel(&Gen3DModelRequest{
@@ -1716,6 +1758,22 @@ func (c *Client) GenTextMotion(modelPath FileInput, rtx string, opts *GenTextMot
 	if opts.LoopFrames != nil {
 		framing["loop_frames"] = *opts.LoopFrames
 	}
+	if opts.RootPositionHardConstraint != nil {
+		framing["root_position_hard_constraint"] = *opts.RootPositionHardConstraint
+	}
+	if opts.RootHeadingHardConstraint != nil {
+		framing["root_heading_hard_constraint"] = *opts.RootHeadingHardConstraint
+	}
+	if opts.KeyframeHardConstraint != nil {
+		framing["keyframe_hard_constraint"] = *opts.KeyframeHardConstraint
+	}
+	if !isEmptyFileInput(opts.PoseModelURL) {
+		poseModelURL, err := c.resolveFile(opts.PoseModelURL, false, rtx)
+		if err != nil {
+			return nil, err
+		}
+		framing["pose_model_url"] = poseModelURL
+	}
 
 	return c.api.Gen3DModel(&Gen3DModelRequest{
 		Name:       opts.Name,
@@ -1759,13 +1817,37 @@ func (c *Client) GenPose(modelPath FileInput, inputImages []FileInput, rtx strin
 
 // ImageCutout removes the background of the given images and returns the processed images.
 // images 支持本地路径 / bytes / io.Reader / VISVISE 平台 COS URL，本地文件自动上传到当前账号的 COS 目录。
+// mode=ImageCutoutModeBox（3）时需通过 opts 指定 boxes 或 polygons（二者互斥）。
 // 同步接口，不创建模型资产；参数校验由服务端完成。
+//
+// 示例（自动抠图）：
+//
+//	result, err := client.ImageCutout([]visvise.FileInput{"a.png"}, visvise.ImageCutoutModeDirect, "rtx", nil)
+//
+// 示例（按多边形抠图）：
+//
+//	opts := visvise.NewImageCutoutOptions().
+//		SetPolygons([]visvise.ImageCutoutPolygonGroup{{
+//			Index:        0,
+//			MaterialType: "opaque",
+//			Mode:         "low_poly",
+//			Polygons: []visvise.ImageCutoutPolygon{{
+//				Outer: []visvise.ImageCutoutPoint{
+//					{X: 100, Y: 80}, {X: 900, Y: 80}, {X: 900, Y: 920}, {X: 100, Y: 920},
+//				},
+//			}},
+//		}})
+//	result, err := client.ImageCutout([]visvise.FileInput{"a.png"}, visvise.ImageCutoutModeBox, "rtx", opts)
 func (c *Client) ImageCutout(
 	images []FileInput,
 	mode ImageCutoutMode,
-	backgroundColor string,
 	rtx string,
+	opts *ImageCutoutOptions,
 ) (*ImageCutoutResult, error) {
+	if opts == nil {
+		opts = NewImageCutoutOptions()
+	}
+
 	uploadedImages := make([]string, len(images))
 	for i, img := range images {
 		url, err := c.resolveFile(img, false, rtx)
@@ -1775,7 +1857,7 @@ func (c *Client) ImageCutout(
 		uploadedImages[i] = url
 	}
 
-	return c.api.ImageCutout(uploadedImages, mode, backgroundColor, rtx)
+	return c.api.ImageCutout(uploadedImages, mode, opts.Boxes, opts.Polygons, rtx)
 }
 
 // ThinkingCallback is a callback function for SSE thinking events

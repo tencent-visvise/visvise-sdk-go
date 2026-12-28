@@ -32,6 +32,8 @@ type Gen360Options struct {
 	LeftView FileInput
 	// RightView 右视图
 	RightView FileInput
+	// EnableBoxGuidedMatte 是否开启box引导matte
+	EnableBoxGuidedMatte *bool
 }
 
 // NewGen360Options creates Gen360Options with common defaults
@@ -131,6 +133,12 @@ func (o *Gen360Options) SetRightView(view FileInput) *Gen360Options {
 	return o
 }
 
+// SetEnableBoxGuidedMatte enables box-guided matte
+func (o *Gen360Options) SetEnableBoxGuidedMatte(enable bool) *Gen360Options {
+	o.EnableBoxGuidedMatte = &enable
+	return o
+}
+
 // GenStyleTransferOptions defines optional parameters for GenStyleTransfer.
 type GenStyleTransferOptions struct {
 	Name           string    // optional, asset name (default "gen_style_transfer")
@@ -198,6 +206,15 @@ type GenHighModelOptions struct {
 	RightView         FileInput         // optional, right view
 	SegmentModelID    string            // optional, 2D segmentation asset ID (single-part generation)
 	ComponentLabel    *int32            // optional, target component label within the segmentation asset
+	// 图生高模- vv模型 参数
+	InputPkg        *string // optional, input pkg
+	Seed            *int32  // optional, seed
+	Verbose         *bool   // optional, verbose
+	InputModel      *string // optional, input model
+	Resolution      *string // optional, resolution
+	Preparation     *string // optional, preparation
+	PostprocessMode *string // optional, postprocess mode
+	SculptMethod    *string // optional, sculpt method
 }
 
 // NewGenHighModelOptions creates GenHighModelOptions with common defaults
@@ -239,6 +256,12 @@ func (o *GenHighModelOptions) SetFaceNum(faceNum int) *GenHighModelOptions {
 	return o
 }
 
+// SetEnablePbr sets whether to enable PBR texture generation (default false)
+func (o *GenHighModelOptions) SetEnablePbr(enable bool) *GenHighModelOptions {
+	o.EnablePbr = enable
+	return o
+}
+
 // SetBackView sets the back view
 func (o *GenHighModelOptions) SetBackView(view FileInput) *GenHighModelOptions {
 	o.BackView = view
@@ -273,6 +296,54 @@ func (o *GenHighModelOptions) SetSegmentModelID(id string) *GenHighModelOptions 
 // SetComponentLabel sets the target component label within the segmentation asset.
 func (o *GenHighModelOptions) SetComponentLabel(label int32) *GenHighModelOptions {
 	o.ComponentLabel = &label
+	return o
+}
+
+// SetInputPkg sets the input pkg for the VV model
+func (o *GenHighModelOptions) SetInputPkg(pkg string) *GenHighModelOptions {
+	o.InputPkg = &pkg
+	return o
+}
+
+// SetSeed sets the random seed for the VV model
+func (o *GenHighModelOptions) SetSeed(seed int32) *GenHighModelOptions {
+	o.Seed = &seed
+	return o
+}
+
+// SetVerbose sets whether to enable verbose output for the VV model
+func (o *GenHighModelOptions) SetVerbose(verbose bool) *GenHighModelOptions {
+	o.Verbose = &verbose
+	return o
+}
+
+// SetInputModel sets the input model for the VV model
+func (o *GenHighModelOptions) SetInputModel(model string) *GenHighModelOptions {
+	o.InputModel = &model
+	return o
+}
+
+// SetResolution sets the output resolution for the VV model
+func (o *GenHighModelOptions) SetResolution(resolution string) *GenHighModelOptions {
+	o.Resolution = &resolution
+	return o
+}
+
+// SetPreparation sets the preparation parameter for the VV model
+func (o *GenHighModelOptions) SetPreparation(preparation string) *GenHighModelOptions {
+	o.Preparation = &preparation
+	return o
+}
+
+// SetPostprocessMode sets the postprocess mode for the VV model
+func (o *GenHighModelOptions) SetPostprocessMode(mode string) *GenHighModelOptions {
+	o.PostprocessMode = &mode
+	return o
+}
+
+// SetSculptMethod sets the sculpt method for the VV model
+func (o *GenHighModelOptions) SetSculptMethod(method string) *GenHighModelOptions {
+	o.SculptMethod = &method
 	return o
 }
 
@@ -537,7 +608,8 @@ type GenRetopologyOptions struct {
 	SmoothStrength *float64
 	// ParentModelID 父模型资产 ID：两段式自研（VV）重拓扑必传，
 	// 指向第一段「重拓扑-连通体」资产（node_type=19）的 model_id
-	ParentModelID string
+	ParentModelID        string
+	DisableNormalization *bool // 输出模型是否禁用归一化，默认 false
 }
 
 // NewGenRetopologyOptions creates GenRetopologyOptions with common defaults
@@ -596,6 +668,12 @@ func (o *GenRetopologyOptions) SetSmoothStrength(strength float64) *GenRetopolog
 // 「重拓扑-连通体」asset (node_type=19).
 func (o *GenRetopologyOptions) SetParentModelID(modelID string) *GenRetopologyOptions {
 	o.ParentModelID = modelID
+	return o
+}
+
+// SetDisableNormalization sets whether to disable normalization of the output model (default false)
+func (o *GenRetopologyOptions) SetDisableNormalization(disable bool) *GenRetopologyOptions {
+	o.DisableNormalization = &disable
 	return o
 }
 
@@ -678,6 +756,10 @@ type GenUVOptions struct {
 	AlgorithmModel      string            // optional, algorithm model name
 	EnableAutoSmoothing *bool             // optional, enable auto-smoothing
 	OutputModelFormat   OutputModelFormat // optional, output format (default fbx)
+	LightmapResolution  *int              // optional, lightmap resolution (default 1024)
+	UvIslandPadding     *int              // optional, uv island padding (default 16)
+	PackIntoSameUvSpace *bool             // optional, pack into same uv space
+	UvOverlap           *bool             // optional, uv overlap
 }
 
 // NewGenUVOptions creates GenUVOptions with common defaults
@@ -708,6 +790,30 @@ func (o *GenUVOptions) SetEnableAutoSmoothing(enable bool) *GenUVOptions {
 // SetOutputModelFormat sets the output model format
 func (o *GenUVOptions) SetOutputModelFormat(format OutputModelFormat) *GenUVOptions {
 	o.OutputModelFormat = format
+	return o
+}
+
+// SetLightmapResolution sets the lightmap resolution (default 1024)
+func (o *GenUVOptions) SetLightmapResolution(resolution int) *GenUVOptions {
+	o.LightmapResolution = &resolution
+	return o
+}
+
+// SetUvIslandPadding sets the UV island padding (default 16)
+func (o *GenUVOptions) SetUvIslandPadding(padding int) *GenUVOptions {
+	o.UvIslandPadding = &padding
+	return o
+}
+
+// SetPackIntoSameUvSpace sets whether to pack all UV islands into the same UV space
+func (o *GenUVOptions) SetPackIntoSameUvSpace(pack bool) *GenUVOptions {
+	o.PackIntoSameUvSpace = &pack
+	return o
+}
+
+// SetUvOverlap sets whether to allow UV overlap
+func (o *GenUVOptions) SetUvOverlap(overlap bool) *GenUVOptions {
+	o.UvOverlap = &overlap
 	return o
 }
 
@@ -954,6 +1060,15 @@ type GenTextMotionOptions struct {
 	Duration          *int              // optional, animation duration in seconds (single-segment prompt mode only)
 	EnableLoop        *bool             // optional, enable loop playback
 	LoopFrames        *int              // optional, loop frames (1~20)
+	// RootPositionHardConstraint 文生动画：位置控制点是否开启硬约束
+	RootPositionHardConstraint *bool
+	// RootHeadingHardConstraint 文生动画：朝向控制点是否开启硬约束
+	RootHeadingHardConstraint *bool
+	// KeyframeHardConstraint 文生动画：姿态控制点是否开启硬约束
+	KeyframeHardConstraint *bool
+	// PoseModelURL 文生动画：pose控制轨道中所有帧的pose按顺序排列在时间轴上的fbx文件链接，
+	// 支持本地路径 / bytes / io.Reader / VISVISE 平台 COS URL，本地文件自动上传
+	PoseModelURL FileInput
 }
 
 // NewGenTextMotionOptions creates GenTextMotionOptions with common defaults
@@ -1016,6 +1131,32 @@ func (o *GenTextMotionOptions) SetEnableLoop(enable bool) *GenTextMotionOptions 
 // SetLoopFrames sets the loop frames (1~20)
 func (o *GenTextMotionOptions) SetLoopFrames(loopFrames int) *GenTextMotionOptions {
 	o.LoopFrames = &loopFrames
+	return o
+}
+
+// SetRootPositionHardConstraint sets whether the displacement control points are hard constraints
+func (o *GenTextMotionOptions) SetRootPositionHardConstraint(enable bool) *GenTextMotionOptions {
+	o.RootPositionHardConstraint = &enable
+	return o
+}
+
+// SetRootHeadingHardConstraint sets whether the heading control points are hard constraints
+func (o *GenTextMotionOptions) SetRootHeadingHardConstraint(enable bool) *GenTextMotionOptions {
+	o.RootHeadingHardConstraint = &enable
+	return o
+}
+
+// SetKeyframeHardConstraint sets whether the pose (keyframe) control points are hard constraints
+func (o *GenTextMotionOptions) SetKeyframeHardConstraint(enable bool) *GenTextMotionOptions {
+	o.KeyframeHardConstraint = &enable
+	return o
+}
+
+// SetPoseModelURL sets the fbx file that holds the pose track of all frames on the timeline.
+// Accepts a local file path (uploaded automatically), bytes / io.Reader,
+// or an already uploaded VISVISE platform COS URL.
+func (o *GenTextMotionOptions) SetPoseModelURL(poseModel FileInput) *GenTextMotionOptions {
+	o.PoseModelURL = poseModel
 	return o
 }
 
@@ -1132,6 +1273,37 @@ func (o *GenSegment2DOptions) SetOnThinking(callback ThinkingCallback) *GenSegme
 // SetReadTimeout sets the readTimeout
 func (o *GenSegment2DOptions) SetReadTimeout(readTimeout int) *GenSegment2DOptions {
 	o.ReadTimeout = readTimeout
+	return o
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// ImageCutout Options
+// ══════════════════════════════════════════════════════════════════════════════
+
+// ImageCutoutOptions 定义抠图（image_cutout）的区域配置。
+// 两套结构彼此独立：一次请求只能使用其中一种（Boxes 与 Polygons 不能同时传入），
+// 仅在 mode=ImageCutoutModeBox 时需要指定；参数合法性由服务端校验。
+type ImageCutoutOptions struct {
+	// Boxes 按框抠图配置列表（每个元素对应一张图片）
+	Boxes []ImageCutoutBoxGroup
+	// Polygons 按多边形抠图配置列表（每个元素对应一张图片）
+	Polygons []ImageCutoutPolygonGroup
+}
+
+// NewImageCutoutOptions 创建 ImageCutoutOptions（默认不带区域配置）
+func NewImageCutoutOptions() *ImageCutoutOptions {
+	return &ImageCutoutOptions{}
+}
+
+// SetBoxes 设置按框抠图配置（与 Polygons 互斥）
+func (o *ImageCutoutOptions) SetBoxes(boxes []ImageCutoutBoxGroup) *ImageCutoutOptions {
+	o.Boxes = boxes
+	return o
+}
+
+// SetPolygons 设置按多边形抠图配置（与 Boxes 互斥）
+func (o *ImageCutoutOptions) SetPolygons(polygons []ImageCutoutPolygonGroup) *ImageCutoutOptions {
+	o.Polygons = polygons
 	return o
 }
 

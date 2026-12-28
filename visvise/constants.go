@@ -46,9 +46,10 @@ const (
 type ImageCutoutMode int
 
 const (
-	ImageCutoutModeDirect     ImageCutoutMode = 1 // 直接抠图（输出透明背景）
-	ImageCutoutModeSolidColor ImageCutoutMode = 2 // 纯色底抠图
-	ImageCutoutModeReplace    ImageCutoutMode = 3 // 换底并抠图
+	ImageCutoutModeDirect     ImageCutoutMode = 1 // 自动抠图（输出透明背景）
+	ImageCutoutModeSolidColor ImageCutoutMode = 2 // 自动抠图（纯色底）
+	// ImageCutoutModeBox 自定义区域抠图：服务端要求同时传入 boxes 或 polygons（二者互斥）
+	ImageCutoutModeBox ImageCutoutMode = 3
 )
 
 // ModelStatus represents the model asset status code
@@ -86,6 +87,7 @@ const (
 	OutputModelFormatFBX OutputModelFormat = "fbx"
 	OutputModelFormatOBJ OutputModelFormat = "obj"
 	OutputModelFormatGLB OutputModelFormat = "glb"
+	OutputModelFormatBVH OutputModelFormat = "bvh"
 )
 
 // MeshRefineMode represents the mesh refine mode
